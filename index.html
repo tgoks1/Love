@@ -791,5 +791,102 @@ function resetPage() {
 }
 </script>
 
+<!-- ============================================================ -->
+<!-- ============ SCRIPT AUDIO (TAMBAHAN, TIDAK MENGUBAH) ======= -->
+<!-- ============================================================ -->
+<style>
+#music-toggle {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 999;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(198,168,255,.45);
+  background: rgba(20,15,35,.85);
+  color: #c6a8ff;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 25px rgba(198,168,255,.25);
+  transition: .3s ease;
+  animation: musicPulse 2.5s ease-in-out infinite;
+  font-family: 'DM Sans', sans-serif;
+}
+
+#music-toggle:hover {
+  background: rgba(198,168,255,.2);
+  border-color: #c6a8ff;
+  transform: scale(1.08);
+}
+
+#music-toggle.playing {
+  color: #f5efff;
+  border-color: #c6a8ff;
+}
+
+@keyframes musicPulse {
+  0%, 100% { box-shadow: 0 0 25px rgba(198,168,255,.25); }
+  50% { box-shadow: 0 0 45px rgba(198,168,255,.5); }
+}
+</style>
+
+<audio id="bg-music" loop preload="auto">
+  <source src="lagu.mp3" type="audio/mpeg">
+  <source src="https://videotourl.com/audio/1796271979605-9e975b84-87ca-4b91-8721-109ad4a1c19d.mp3" type="audio/mpeg">
+</audio>
+
+<button id="music-toggle" aria-label="Toggle music">♪</button>
+
+<script>
+(function () {
+  const audio = document.getElementById("bg-music");
+  const btn = document.getElementById("music-toggle");
+
+  audio.volume = 0.5;
+
+  function setPlayingUI(playing) {
+    if (playing) {
+      btn.classList.add("playing");
+      btn.textContent = "❚❚";
+    } else {
+      btn.classList.remove("playing");
+      btn.textContent = "♪";
+    }
+  }
+
+  function playMusic() {
+    audio.play().then(() => setPlayingUI(true)).catch(function () {});
+  }
+
+  btn.addEventListener("click", function () {
+    if (audio.paused) {
+      playMusic();
+    } else {
+      audio.pause();
+      setPlayingUI(false);
+    }
+  });
+
+  // Autoplay saat user pertama kali berinteraksi
+  function tryAutoplay() {
+    if (!audio.paused) return;
+    audio.play().then(() => setPlayingUI(true)).catch(function () {});
+  }
+
+  document.addEventListener("click", tryAutoplay, { once: true });
+  document.addEventListener("touchstart", tryAutoplay, { once: true });
+
+  // Update ikon kalau audio selesai/berhenti
+  audio.addEventListener("play", () => setPlayingUI(true));
+  audio.addEventListener("pause", () => setPlayingUI(false));
+})();
+</script>
+<!-- ============ END SCRIPT AUDIO =============================== -->
+<!-- ============================================================ -->
+
 </body>
 </html>
